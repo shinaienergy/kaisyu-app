@@ -1053,6 +1053,8 @@ async function addLoc(){
           const idx=r.locs.indexOf(oldName);
           if(idx>=0)r.locs[idx]=nm;
         });
+        if(!loc.previousNames)loc.previousNames=[];
+        if(!loc.previousNames.includes(oldName))loc.previousNames.push(oldName);
       }
       ['mon','tue','wed','thu','fri'].forEach(wd=>{
         let route=freshRoutes.find(r=>r.driver===myDriver&&r.wd===wd);

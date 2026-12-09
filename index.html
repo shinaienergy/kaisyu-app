@@ -535,6 +535,9 @@ window.FB_SIGNIN = () => signInWithPopup(auth, provider);
         </div>
       </div>
       <div class="fg"><label>担当者（任意）</label><input type="text" id="nl-ct2" placeholder="田中様"/></div>
+      <div class="fg"><label>以前の店舗名（任意・複数ある場合は「、」区切り）</label><input type="text" id="nl-prevnames" placeholder="例: 〇〇食堂旧店名"/>
+        <div class="sn" style="margin:4px 0 0;">店舗名を修正した場合、ここに修正前の名前を残しておくと、修正前の名前で記録された過去の回収実績も報告書グループで正しく集計されます。</div>
+      </div>
       <div class="fg" id="nl-route-section">
         <label>標準ルートへの登録（任意）</label>
         <div class="sn" style="margin:0 0 8px;">ドライバーと曜日を選ぶと、そのドライバーの曜日デフォルトルートにこの回収先が自動で追加され、次回からその曜日の「本日の標準ルートを追加」に表示されます。</div>
@@ -1881,6 +1884,8 @@ function applyRenameRequest(id){
     const idx=r.locs.indexOf(req.oldName);
     if(idx>=0)r.locs[idx]=req.newName;
   });
+  if(!loc.previousNames)loc.previousNames=[];
+  if(!loc.previousNames.includes(req.oldName))loc.previousNames.push(req.oldName);
   S.renameRequests=S.renameRequests.filter(r=>Math.abs(r.id-id)>=0.001);
   sv();saveRenameRequests();rnLocL();rnRenameRequests();
   showAl(al,'ok',`「${req.oldName}」→「${req.newName}」に反映しました`);
@@ -1938,6 +1943,13 @@ function addLoc(){
         const idx=r.locs.indexOf(oldName);
         if(idx>=0)r.locs[idx]=nm;
       });
+      if(!loc.previousNames)loc.previousNames=[];
+      if(!loc.previousNames.includes(oldName))loc.previousNames.push(oldName);
+    }
+    const manualPrev=document.getElementById('nl-prevnames').value.split(/[、,]/).map(s=>s.trim()).filter(Boolean);
+    if(manualPrev.length){
+      if(!loc.previousNames)loc.previousNames=[];
+      manualPrev.forEach(n=>{if(n!==nm&&!loc.previousNames.includes(n))loc.previousNames.push(n);});
     }
     sv();rnLocL();updHdr();rfGrpSel();rnRgrpList();rfRgrpSel();rnGrpLocEditor();rfNlGrpSel();rnRouteList();
     cancelLocEdit();
@@ -1966,6 +1978,7 @@ function addLoc(){
   document.getElementById('nl-grp-new').value='';
   document.getElementById('nl-grp-new').style.display='none';
   document.getElementById('nl-ct2').value='';
+  document.getElementById('nl-prevnames').value='';
   document.getElementById('nl-route-dr').value='';
   document.querySelectorAll('.nl-wd').forEach(c=>c.checked=false);
   sv();rnLocL();updHdr();rfGrpSel();rnRgrpList();rfRgrpSel();rnGrpLocEditor();rfNlGrpSel();
@@ -1980,6 +1993,7 @@ function startLocEdit(name){
   document.getElementById('nl-ct').value=loc.cat;
   document.getElementById('nl-ad').value=loc.addr||'';
   document.getElementById('nl-ct2').value=loc.ct||'';
+  document.getElementById('nl-prevnames').value=(loc.previousNames||[]).join('、');
   rfNlGrpSel();
   document.getElementById('nl-grp-sel').value=loc.grp||'';
   document.getElementById('nl-grp-new').value='';
@@ -2000,6 +2014,7 @@ function cancelLocEdit(){
   document.getElementById('nl-grp-new').value='';
   document.getElementById('nl-grp-new').style.display='none';
   document.getElementById('nl-ct2').value='';
+  document.getElementById('nl-prevnames').value='';
   document.getElementById('nl-route-section').style.display='block';
   document.getElementById('loc-form-title').textContent='回収先 手動追加';
   document.getElementById('loc-save-btn').textContent='追加する';
@@ -2299,9 +2314,14 @@ function previewGrpRep(){
 
 /* 指定月の回収記録のうち、回収先に今紐づいている報告書グループが grpName のもの */
 function grpEntries(grpName,m){
-  // 現在そのグループに属する回収先名に加え、記録した当時のグループ名(e.grp)が一致するものも含める。
-  // こうしないと、登録後に店舗名だけ修正した記録が、現在名との不一致でグループから漏れてしまう。
-  const locNames=new Set(S.locations.filter(l=>l.grp===grpName).map(l=>l.name));
+  // 現在そのグループに属する回収先の「現在名」に加え、改名前の旧店名（previousNames）、
+  // および記録した当時のグループ名(e.grp)が一致するものも含める。
+  // こうしないと、登録後に店舗名を修正した記録が、現在名との不一致でグループから漏れてしまう。
+  const locNames=new Set();
+  S.locations.filter(l=>l.grp===grpName).forEach(l=>{
+    locNames.add(l.name);
+    (l.previousNames||[]).forEach(n=>locNames.add(n));
+  });
   return S.entries.filter(e=>e.date&&e.date.startsWith(m)&&(locNames.has(e.loc)||e.grp===grpName));
 }
 
