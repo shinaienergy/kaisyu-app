@@ -2373,13 +2373,33 @@ function genGrpRep(){
   const tot=es.reduce((s,e)=>s+(Number(e.a)||0),0);
   const iss=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'});
 
-  const entRows=es.map(e=>{
-    const [,em,ed]=e.date.split('-');
+  // 店舗ごとに回収日・回収量を横に並べた表を作る（店舗ごとに回収日が異なるため、店舗名の隣から
+  // 「回収日」「回収量」を2段1組として、回収があった回数ぶん列を増やす）
+  const byLoc={};
+  es.forEach(e=>{(byLoc[e.loc]=byLoc[e.loc]||[]).push(e);});
+  const shopNames=Object.keys(byLoc).sort((a,b)=>a.localeCompare(b,'ja'));
+  const maxEvents=shopNames.length?Math.max(...shopNames.map(n=>byLoc[n].length)):0;
+  const entRows=shopNames.map(name=>{
+    const evs=byLoc[name].slice().sort((a,b)=>a.date.localeCompare(b.date));
+    const shopTot=evs.reduce((s,e)=>s+(Number(e.a)||0),0);
+    const dateCells=[],amtCells=[];
+    for(let i=0;i<maxEvents;i++){
+      const e=evs[i];
+      if(e){
+        const [,em,ed]=e.date.split('-');
+        dateCells.push(`<td style="text-align:center;padding:4px 6px;border-bottom:1px solid #f0f0f0;white-space:nowrap;">${Number(em)}/${Number(ed)}</td>`);
+        amtCells.push(`<td style="text-align:center;padding:4px 6px;border-bottom:1px solid #eee;font-weight:700;">${(Number(e.a)||0).toFixed(1)}</td>`);
+      }else{
+        dateCells.push('<td style="border-bottom:1px solid #f0f0f0;"></td>');
+        amtCells.push('<td style="border-bottom:1px solid #eee;"></td>');
+      }
+    }
     return`<tr>
-      <td style="padding:6px 8px;border-bottom:1px solid #eee;white-space:nowrap;">${Number(em)}月${Number(ed)}日</td>
-      <td style="padding:6px 8px;border-bottom:1px solid #eee;">${escHtml(e.loc)}</td>
-      <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;font-weight:700;">${(Number(e.a)||0).toFixed(1)}</td>
-    </tr>`;
+      <td rowspan="2" style="padding:6px 8px;border-bottom:1px solid #eee;font-weight:600;vertical-align:middle;">${escHtml(name)}</td>
+      ${dateCells.join('')}
+      <td rowspan="2" style="padding:6px 8px;border-bottom:1px solid #eee;font-weight:700;text-align:right;vertical-align:middle;">${shopTot.toFixed(1)}</td>
+    </tr>
+    <tr>${amtCells.join('')}</tr>`;
   }).join('');
 
   document.getElementById('rg-out').innerHTML=`
@@ -2411,13 +2431,16 @@ function genGrpRep(){
     <h3>2. 回収明細</h3>
     <table style="margin-bottom:14px;font-size:11px;">
       <thead><tr>
-        <th style="background:#1a1a1a;color:#fff;padding:7px 8px;">回収日</th>
-        <th style="background:#1a1a1a;color:#fff;padding:7px 8px;">店舗名</th>
-        <th style="background:#1a1a1a;color:#fff;padding:7px 8px;text-align:right;">回収量(L)</th>
-      </tr></thead>
-      <tbody>${entRows||'<tr><td colspan="3" style="text-align:center;padding:10px;color:#bbb;">この月の回収記録はありません</td></tr>'}</tbody>
+        <th rowspan="2" style="background:#1a1a1a;color:#fff;padding:7px 8px;vertical-align:middle;">店舗名</th>
+        <th colspan="${maxEvents||1}" style="background:#1a1a1a;color:#fff;padding:7px 8px;">回収日／回収量(L)</th>
+        <th rowspan="2" style="background:#1a1a1a;color:#fff;padding:7px 8px;text-align:right;vertical-align:middle;">合計(L)</th>
+      </tr>
+      <tr>${Array(maxEvents||1).fill('<th style="background:#333;color:#fff;padding:2px 6px;font-weight:400;font-size:10px;"></th>').join('')}</tr>
+      </thead>
+      <tbody>${entRows||`<tr><td colspan="${(maxEvents||1)+2}" style="text-align:center;padding:10px;color:#bbb;">この月の回収記録はありません</td></tr>`}</tbody>
       <tr style="background:#f0f0eb;">
-        <td colspan="2" style="padding:6px 8px;font-weight:700;">合計</td>
+        <td style="padding:6px 8px;font-weight:700;">合計</td>
+        <td colspan="${maxEvents||1}"></td>
         <td style="padding:6px 8px;text-align:right;font-weight:700;">${tot.toFixed(1)}</td>
       </tr>
     </table>
