@@ -7,7 +7,10 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;font-size:14px;color:#1a1a1a;background:#f0f0eb;min-height:100vh;}
-.app{max-width:540px;margin:0 auto;padding:12px 12px 60px;}
+.app{max-width:100%;margin:0 auto;padding:12px 12px 60px;}
+@media (min-width:900px){
+  .app{padding:20px 40px 60px;}
+}
 
 /* ヘッダー */
 .hdr{background:#1a1a1a;border-radius:12px;padding:14px 16px;margin-bottom:12px;color:#fff;}
@@ -2296,8 +2299,10 @@ function previewGrpRep(){
 
 /* 指定月の回収記録のうち、回収先に今紐づいている報告書グループが grpName のもの */
 function grpEntries(grpName,m){
+  // 現在そのグループに属する回収先名に加え、記録した当時のグループ名(e.grp)が一致するものも含める。
+  // こうしないと、登録後に店舗名だけ修正した記録が、現在名との不一致でグループから漏れてしまう。
   const locNames=new Set(S.locations.filter(l=>l.grp===grpName).map(l=>l.name));
-  return S.entries.filter(e=>e.date&&e.date.startsWith(m)&&locNames.has(e.loc));
+  return S.entries.filter(e=>e.date&&e.date.startsWith(m)&&(locNames.has(e.loc)||e.grp===grpName));
 }
 
 function genGrpRep(){
