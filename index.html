@@ -2423,7 +2423,8 @@ function genGrpRep(){
   <div id="print-target">
   <div class="rep-wrap" id="rg-body">
     <div style="text-align:right;font-size:11px;color:#888;margin-bottom:14px;">作成日：${iss}</div>
-    <p style="font-size:13px;font-weight:600;margin-bottom:14px;">${grp.co}${grp.person?' '+grp.person:''} 御中</p>
+    <p style="font-size:13px;font-weight:600;margin-bottom:${grp.person?'2':'14'}px;">${grp.co} 御中</p>
+    ${grp.person?`<p style="font-size:13px;font-weight:600;margin-bottom:14px;">${grp.person}</p>`:''}
     <h2>${yr}年${mo}月 廃食用油回収実績報告書</h2>
     <p style="text-align:center;font-size:11px;color:#888;margin-top:4px;margin-bottom:16px;">グループ名：${grpName}</p>
     <hr class="divider"/>
