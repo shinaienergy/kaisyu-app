@@ -118,7 +118,7 @@ tr:last-child td{border-bottom:none;}
 .rep-wrap p{font-size:11px;color:#333;margin-bottom:4px;}
 .rep-wrap table{font-size:11px;}
 .rep-wrap .divider{border:none;border-top:1px solid #eee;margin:14px 0;}
-.rep-grid th,.rep-grid td{border:1px solid #ccc;}
+.rep-grid th,.rep-grid td{border:1px solid #ccc;overflow:visible;text-overflow:clip;}
 .rep-footer{page-break-inside:avoid;break-inside:avoid;page-break-before:avoid;}
 
 /* スクロールヒント */
@@ -2405,7 +2405,7 @@ function genGrpRep(){
       }
     }
     return`<tr>
-      <td rowspan="2" style="padding:5px 8px;white-space:nowrap;vertical-align:middle;">${escHtml(name)}</td>
+      <td rowspan="2" style="padding:5px 8px;white-space:normal;word-break:break-word;vertical-align:middle;">${escHtml(name)}</td>
       ${dateCells.join('')}
       <td rowspan="2" style="padding:5px 8px;font-weight:700;text-align:right;vertical-align:middle;">${shopTot.toFixed(1)}</td>
     </tr>
