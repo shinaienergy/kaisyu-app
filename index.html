@@ -2439,7 +2439,12 @@ function genGrpRep(){
     </table>
 
     <h3>2. 回収明細</h3>
-    <table style="margin-bottom:14px;font-size:11px;border-collapse:collapse;" class="rep-grid">
+    <table style="margin-bottom:14px;font-size:11px;border-collapse:collapse;table-layout:fixed;width:100%;" class="rep-grid">
+      <colgroup>
+        <col style="width:auto;">
+        ${Array(maxEvents||1).fill('<col style="width:32px;">').join('')}
+        <col style="width:58px;">
+      </colgroup>
       <thead><tr>
         <th rowspan="2" style="background:#1a1a1a;color:#fff;padding:5px 8px;vertical-align:middle;white-space:nowrap;">店舗名</th>
         <th colspan="${maxEvents||1}" style="background:#1a1a1a;color:#fff;padding:5px 3px;">回収日／回収量(L)</th>
@@ -2448,10 +2453,10 @@ function genGrpRep(){
       <tr>${Array(maxEvents||1).fill('<th style="background:#333;color:#fff;padding:1px 3px;font-weight:400;font-size:10px;"></th>').join('')}</tr>
       </thead>
       <tbody>${entRows||`<tr><td colspan="${(maxEvents||1)+2}" style="text-align:center;padding:10px;color:#bbb;">この月の回収記録はありません</td></tr>`}</tbody>
-      <tr style="background:#f0f0eb;">
-        <td style="padding:5px 8px;font-weight:700;white-space:nowrap;">合計</td>
-        <td colspan="${maxEvents||1}"></td>
-        <td style="padding:5px 8px;text-align:right;font-weight:700;">${tot.toFixed(1)}</td>
+      <tr style="background:#f0f0eb;border-top:2px solid #1a1a1a;">
+        <td style="padding:5px 8px;font-weight:700;white-space:nowrap;border-top:2px solid #1a1a1a;">合計</td>
+        <td colspan="${maxEvents||1}" style="border-top:2px solid #1a1a1a;"></td>
+        <td style="padding:5px 8px;text-align:right;font-weight:700;border-top:2px solid #1a1a1a;">${tot.toFixed(1)}</td>
       </tr>
     </table>
 
