@@ -2439,10 +2439,10 @@ function genGrpRep(){
     </table>
 
     <h3>2. 回収明細</h3>
-    <table style="margin-bottom:14px;font-size:11px;border-collapse:collapse;width:100%;" class="rep-grid">
+    <table style="margin-bottom:14px;font-size:11px;border-collapse:separate;border-spacing:0;width:100%;" class="rep-grid">
       <colgroup>
-        <col>
-        ${Array(maxEvents||1).fill('<col style="width:38px;">').join('')}
+        <col style="width:50%;">
+        ${Array(maxEvents||1).fill(`<col style="width:${(50/(maxEvents||1)).toFixed(2)}%;">`).join('')}
         <col style="width:58px;">
       </colgroup>
       <thead><tr>
