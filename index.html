@@ -118,6 +118,7 @@ tr:last-child td{border-bottom:none;}
 .rep-wrap p{font-size:11px;color:#333;margin-bottom:4px;}
 .rep-wrap table{font-size:11px;}
 .rep-wrap .divider{border:none;border-top:1px solid #eee;margin:14px 0;}
+.rep-grid th,.rep-grid td{border:1px solid #ccc;}
 .rep-footer{page-break-inside:avoid;break-inside:avoid;page-break-before:avoid;}
 
 /* スクロールヒント */
@@ -2396,17 +2397,17 @@ function genGrpRep(){
       const e=evs[i];
       if(e){
         const [,em,ed]=e.date.split('-');
-        dateCells.push(`<td style="text-align:center;padding:4px 6px;border-bottom:1px solid #f0f0f0;white-space:nowrap;">${Number(em)}/${Number(ed)}</td>`);
-        amtCells.push(`<td style="text-align:center;padding:4px 6px;border-bottom:1px solid #eee;font-weight:700;">${(Number(e.a)||0).toFixed(1)}</td>`);
+        dateCells.push(`<td style="text-align:center;padding:2px 3px;white-space:nowrap;">${Number(em)}/${Number(ed)}</td>`);
+        amtCells.push(`<td style="text-align:center;padding:2px 3px;">${(Number(e.a)||0).toFixed(1)}</td>`);
       }else{
-        dateCells.push('<td style="border-bottom:1px solid #f0f0f0;"></td>');
-        amtCells.push('<td style="border-bottom:1px solid #eee;"></td>');
+        dateCells.push('<td></td>');
+        amtCells.push('<td></td>');
       }
     }
     return`<tr>
-      <td rowspan="2" style="padding:6px 8px;border-bottom:1px solid #eee;font-weight:600;vertical-align:middle;">${escHtml(name)}</td>
+      <td rowspan="2" style="padding:5px 8px;white-space:nowrap;vertical-align:middle;">${escHtml(name)}</td>
       ${dateCells.join('')}
-      <td rowspan="2" style="padding:6px 8px;border-bottom:1px solid #eee;font-weight:700;text-align:right;vertical-align:middle;">${shopTot.toFixed(1)}</td>
+      <td rowspan="2" style="padding:5px 8px;font-weight:700;text-align:right;vertical-align:middle;">${shopTot.toFixed(1)}</td>
     </tr>
     <tr>${amtCells.join('')}</tr>`;
   }).join('');
@@ -2438,19 +2439,19 @@ function genGrpRep(){
     </table>
 
     <h3>2. 回収明細</h3>
-    <table style="margin-bottom:14px;font-size:11px;">
+    <table style="margin-bottom:14px;font-size:11px;border-collapse:collapse;" class="rep-grid">
       <thead><tr>
-        <th rowspan="2" style="background:#1a1a1a;color:#fff;padding:7px 8px;vertical-align:middle;">店舗名</th>
-        <th colspan="${maxEvents||1}" style="background:#1a1a1a;color:#fff;padding:7px 8px;">回収日／回収量(L)</th>
-        <th rowspan="2" style="background:#1a1a1a;color:#fff;padding:7px 8px;text-align:right;vertical-align:middle;">合計(L)</th>
+        <th rowspan="2" style="background:#1a1a1a;color:#fff;padding:5px 8px;vertical-align:middle;white-space:nowrap;">店舗名</th>
+        <th colspan="${maxEvents||1}" style="background:#1a1a1a;color:#fff;padding:5px 3px;">回収日／回収量(L)</th>
+        <th rowspan="2" style="background:#1a1a1a;color:#fff;padding:5px 8px;text-align:right;vertical-align:middle;">合計(L)</th>
       </tr>
-      <tr>${Array(maxEvents||1).fill('<th style="background:#333;color:#fff;padding:2px 6px;font-weight:400;font-size:10px;"></th>').join('')}</tr>
+      <tr>${Array(maxEvents||1).fill('<th style="background:#333;color:#fff;padding:1px 3px;font-weight:400;font-size:10px;"></th>').join('')}</tr>
       </thead>
       <tbody>${entRows||`<tr><td colspan="${(maxEvents||1)+2}" style="text-align:center;padding:10px;color:#bbb;">この月の回収記録はありません</td></tr>`}</tbody>
       <tr style="background:#f0f0eb;">
-        <td style="padding:6px 8px;font-weight:700;">合計</td>
+        <td style="padding:5px 8px;font-weight:700;white-space:nowrap;">合計</td>
         <td colspan="${maxEvents||1}"></td>
-        <td style="padding:6px 8px;text-align:right;font-weight:700;">${tot.toFixed(1)}</td>
+        <td style="padding:5px 8px;text-align:right;font-weight:700;">${tot.toFixed(1)}</td>
       </tr>
     </table>
 
