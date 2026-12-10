@@ -2374,9 +2374,18 @@ function genGrpRep(){
   const iss=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'});
 
   // 店舗ごとに回収日・回収量を横に並べた表を作る（店舗ごとに回収日が異なるため、店舗名の隣から
-  // 「回収日」「回収量」を2段1組として、回収があった回数ぶん列を増やす）
+  // 「回収日」「回収量」を2段1組として、回収があった回数ぶん列を増やす）。
+  // 表示名は常に「今の店舗名」にする：記録時の名前（旧店舗名）は現在名に変換してからまとめる。
+  const nameToCurrent={};
+  allLocs.forEach(l=>{
+    nameToCurrent[l.name]=l.name;
+    (l.previousNames||[]).forEach(n=>{nameToCurrent[n]=l.name;});
+  });
   const byLoc={};
-  es.forEach(e=>{(byLoc[e.loc]=byLoc[e.loc]||[]).push(e);});
+  es.forEach(e=>{
+    const disp=nameToCurrent[e.loc]||e.loc;
+    (byLoc[disp]=byLoc[disp]||[]).push(e);
+  });
   const shopNames=Object.keys(byLoc).sort((a,b)=>a.localeCompare(b,'ja'));
   const maxEvents=shopNames.length?Math.max(...shopNames.map(n=>byLoc[n].length)):0;
   const entRows=shopNames.map(name=>{
