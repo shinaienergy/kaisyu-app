@@ -2404,12 +2404,14 @@ function genGrpRep(){
         amtCells.push('<td></td>');
       }
     }
-    return`<tr>
+    return`<tbody style="page-break-inside:avoid;break-inside:avoid;">
+    <tr>
       <td rowspan="2" style="padding:5px 8px;white-space:normal;word-break:break-word;vertical-align:middle;">${escHtml(name)}</td>
       ${dateCells.join('')}
       <td rowspan="2" style="padding:5px 8px;font-weight:700;text-align:right;vertical-align:middle;">${shopTot.toFixed(1)}</td>
     </tr>
-    <tr>${amtCells.join('')}</tr>`;
+    <tr>${amtCells.join('')}</tr>
+    </tbody>`;
   }).join('');
 
   document.getElementById('rg-out').innerHTML=`
@@ -2453,7 +2455,7 @@ function genGrpRep(){
       </tr>
       <tr>${Array(maxEvents||1).fill('<th style="background:#333;color:#fff;padding:1px 3px;font-weight:400;font-size:10px;"></th>').join('')}</tr>
       </thead>
-      <tbody>${entRows||`<tr><td colspan="${(maxEvents||1)+2}" style="text-align:center;padding:10px;color:#bbb;">この月の回収記録はありません</td></tr>`}</tbody>
+      ${entRows||`<tbody><tr><td colspan="${(maxEvents||1)+2}" style="text-align:center;padding:10px;color:#bbb;">この月の回収記録はありません</td></tr></tbody>`}
       <tr style="background:#f0f0eb;border-top:2px solid #1a1a1a;border-bottom:2px solid #1a1a1a;">
         <td style="padding:5px 8px;font-weight:700;white-space:nowrap;border-top:2px solid #1a1a1a;border-bottom:2px solid #1a1a1a;">合計</td>
         <td colspan="${maxEvents||1}" style="border-top:2px solid #1a1a1a;border-bottom:2px solid #1a1a1a;"></td>
