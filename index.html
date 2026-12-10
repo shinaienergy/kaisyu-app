@@ -2392,26 +2392,26 @@ function genGrpRep(){
   const entRows=shopNames.map(name=>{
     const evs=byLoc[name].slice().sort((a,b)=>a.date.localeCompare(b.date));
     const shopTot=evs.reduce((s,e)=>s+(Number(e.a)||0),0);
-    const dateCells=[],amtCells=[];
+    const cells=[];
     for(let i=0;i<maxEvents;i++){
       const e=evs[i];
       if(e){
         const [,em,ed]=e.date.split('-');
-        dateCells.push(`<td style="text-align:center;padding:2px 3px;white-space:nowrap;">${Number(em)}/${Number(ed)}</td>`);
-        amtCells.push(`<td style="text-align:center;padding:2px 3px;">${(Number(e.a)||0).toFixed(1)}</td>`);
+        cells.push(`<td style="text-align:center;padding:2px 3px;white-space:nowrap;">
+          <div>${Number(em)}/${Number(ed)}</div>
+          <div style="border-top:1px solid #ddd;margin-top:1px;">${(Number(e.a)||0).toFixed(1)}</div>
+        </td>`);
       }else{
-        dateCells.push('<td></td>');
-        amtCells.push('<td></td>');
+        cells.push('<td></td>');
       }
     }
-    return`<tbody style="page-break-inside:avoid;break-inside:avoid;">
-    <tr>
-      <td rowspan="2" style="padding:5px 8px;white-space:normal;word-break:break-word;vertical-align:middle;">${escHtml(name)}</td>
-      ${dateCells.join('')}
-      <td rowspan="2" style="padding:5px 8px;font-weight:700;text-align:right;vertical-align:middle;">${shopTot.toFixed(1)}</td>
-    </tr>
-    <tr>${amtCells.join('')}</tr>
-    </tbody>`;
+    // 日付と回収量を1行の中で上下に重ねる（行そのものが1本なので、印刷でページをまたいで
+    // 分割されることがなく、罫線が消えることもない）
+    return`<tr>
+      <td style="padding:5px 8px;white-space:normal;word-break:break-word;vertical-align:middle;">${escHtml(name)}</td>
+      ${cells.join('')}
+      <td style="padding:5px 8px;font-weight:700;text-align:right;vertical-align:middle;">${shopTot.toFixed(1)}</td>
+    </tr>`;
   }).join('');
 
   document.getElementById('rg-out').innerHTML=`
@@ -2455,7 +2455,7 @@ function genGrpRep(){
       </tr>
       <tr>${Array(maxEvents||1).fill('<th style="background:#333;color:#fff;padding:1px 3px;font-weight:400;font-size:10px;"></th>').join('')}</tr>
       </thead>
-      ${entRows||`<tbody><tr><td colspan="${(maxEvents||1)+2}" style="text-align:center;padding:10px;color:#bbb;">この月の回収記録はありません</td></tr></tbody>`}
+      <tbody>${entRows||`<tr><td colspan="${(maxEvents||1)+2}" style="text-align:center;padding:10px;color:#bbb;">この月の回収記録はありません</td></tr>`}</tbody>
       <tr style="background:#f0f0eb;border-top:2px solid #1a1a1a;border-bottom:2px solid #1a1a1a;">
         <td style="padding:5px 8px;font-weight:700;white-space:nowrap;border-top:2px solid #1a1a1a;border-bottom:2px solid #1a1a1a;">合計</td>
         <td colspan="${maxEvents||1}" style="border-top:2px solid #1a1a1a;border-bottom:2px solid #1a1a1a;"></td>
