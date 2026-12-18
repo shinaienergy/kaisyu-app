@@ -126,7 +126,7 @@ tr:last-child td{border-bottom:none;}
 
 @page{margin:10mm 14mm;}
 @media print{
-  body{background:#fff;}
+  html,body{height:auto!important;min-height:0!important;background:#fff;}
   .app{max-width:100%;padding:0;}
   .tab-bar,.btn-grp,.btn-p,.btn-s,.btn-d,.hdr,.no-print,#sync-status,.card:not(#print-target){display:none!important;}
   #print-target{display:block!important;border:none;padding:0;}
